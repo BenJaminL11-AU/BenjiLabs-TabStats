@@ -1,0 +1,12 @@
+name: BenjiLabs-TabStats
+version: '1.3.2'
+main: xyz.benjilab.TabStats
+api-version: '26.4'
+author: BenjiLabs
+website: https://github.com/BenJaminL11-AU/BenjiLabs-TabStats
+description: Displays Brisbane time, memory usage and TPS above the player list.
+provides: [TabStats]
+permissions:
+  tabstats.update-notify:
+    description: Show a notice on join when a newer release is available.
+    default: op

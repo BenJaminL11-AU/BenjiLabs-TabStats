@@ -1,0 +1,18 @@
+# Restart Paper after editing. Use '' to hide the title, website or note.
+title: 'BenjiLabs'
+timezone: Australia/Brisbane
+# false checks every five seconds. true restores a one-second clock and refresh.
+show-seconds: false
+website: ''
+note: 'Have fun and respect other players.'
+
+# Send one private chat line to the joining player.
+show-load-message: true
+
+# Enable after publishing a stable GitHub release with a vX.Y.Z tag.
+updates:
+  enabled: false
+  github-repository: 'BenJaminL11-AU/BenjiLabs-TabStats'
+  check-interval-hours: 6
+  # Only players with tabstats.update-notify see new versions.
+  notify-on-join: true
