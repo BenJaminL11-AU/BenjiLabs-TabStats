@@ -1,0 +1,56 @@
+name: Publish reviewed v1.3.2 release
+
+# Run only on the initial addition of this file to the reviewed source commit.
+# Subsequent pushes cannot implicitly publish a new release.
+'on':
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-reviewed.yml']
+
+permissions: {}
+
+jobs:
+  release:
+    if: github.repository == 'BenJaminL11-AU/BenjiLabs-TabStats' && github.event.before == '348fb11261cee418a68f706338924f8149694f3d'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      SOURCE_COMMIT: '348fb11261cee418a68f706338924f8149694f3d'
+      ASSET: 'BenjiLabs-TabStats-1.3.2.jar'
+    steps:
+      - name: Check out the reviewed public source
+        run: |
+          git init -q
+          git fetch --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" "$SOURCE_COMMIT"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+      - name: Build and run all checks on Java 25
+        run: |
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          ./gradlew --no-daemon clean build
+          echo "070819c0338c4ebb2d48d75fa9dc2e3d9111dd38517ef0c0a4b7862cd965e71a  build/libs/$ASSET" | sha256sum -c -
+      - name: Publish the verified JAR and release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/release.md" <<'NOTES'
+          Shows server time, memory usage and one-minute TPS above the player list.
+
+          ## What changed
+
+          - New installs start with an empty website line. Existing server titles, websites, time zones and welcome messages are preserved.
+          - Each joining player gets one private load message. Set `show-load-message` to `false` to hide it.
+          - Optional background checks compare stable GitHub release tags. Operator alerts are enabled only when update checking is switched on and a newer release has been detected.
+
+          ## Installation
+
+          Use Java 25 and Paper 26.4. Back up your world and plugins, stop Paper and replace earlier TabStats JARs with `BenjiLabs-TabStats-1.3.2.jar`. Keep the data folders and restart. See the [project README](https://github.com/BenJaminL11-AU/BenjiLabs-TabStats#readme) for configuration and permissions.
+
+          Built against Paper API 26.4 build 64 alpha. Automated checks covered startup, data migration and join messages using simulated server services. Test on a staging server before deploying to a live world.
+
+          **SHA-256** `070819c0338c4ebb2d48d75fa9dc2e3d9111dd38517ef0c0a4b7862cd965e71a`
+          NOTES
+          gh release create v1.3.2 "build/libs/$ASSET" --repo "$GITHUB_REPOSITORY" --target "$SOURCE_COMMIT" --title "BenjiLabs-TabStats v1.3.2" --notes-file "$RUNNER_TEMP/release.md" --latest
